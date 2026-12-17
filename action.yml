@@ -1,5 +1,5 @@
 name: "SoftFail CI - Allow-Failure Check-Run Neutralizer"
-description: "Convert designated allow-failure GitHub Actions job failures into neutral check-runs while keeping PR branch protection strict."
+description: 'Quarantine flaky GitHub Actions jobs as visible NEUTRAL check-runs with mandatory expiry dates.'
 author: "IronPebble Labs"
 branding:
   icon: "shield"
