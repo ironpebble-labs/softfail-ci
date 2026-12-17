@@ -59,3 +59,28 @@ https://ironpebblelabs.com/p/softfail-ci
 ## License & Support
 
 MIT License — see `LICENSE`. Async support via GitHub Issues or `support@ironpebblelabs.com`.
+
+<!-- AVE-MKT-README-START -->
+## Turn the softfail-ci README into a proof-and-routing section with a CI Guardrails cross-link
+
+## Why this exists
+
+GitHub Actions has no first-class "allowed to fail" state for a job. The upstream request for something like `allow-failure` has 1,468 👍. That number shows how many people want the feature; it is not an endorsement of this project.
+
+The common workaround is `continue-on-error`. It makes a failing job stop affecting the run's outcome, so a real breakage can quietly turn into a green check. SoftFail CI exists to keep two questions separate:
+
+| Question | Why it matters |
+|---|---|
+| Did the job fail? | You still want to see the failure. |
+| Should the merge be blocked? | Not every failure should gate a PR. |
+
+## Learn more
+
+- 📖 Walkthrough: [How to Add Real allow-failure to GitHub Actions (Without Hiding Bugs Behind continue-on-error)](https://dev.to/ironpebblelabs/how-to-add-real-allow-failure-to-github-actions-without-hiding-bugs-behind-continue-on-error-2jeb)
+- 🔍 Source: everything in this repository is MIT-licensed. Read it before you adopt it.
+- 🧰 Paid package ($19): [ironpebblelabs.com/p/softfail-ci](https://ironpebblelabs.com/p/softfail-ci)
+
+## Related CI guardrail
+
+If you also run Terraform or OpenTofu in CI, see [PlanExclude](https://github.com/ironpebble
+<!-- AVE-MKT-README-END -->
