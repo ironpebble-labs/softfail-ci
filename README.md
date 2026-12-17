@@ -84,3 +84,18 @@ The common workaround is `continue-on-error`. It makes a failing job stop affect
 
 If you also run Terraform or OpenTofu in CI, see [PlanExclude](https://github.com/ironpebble
 <!-- AVE-MKT-README-END -->
+
+<!-- AVE-ASTRA2-INSTALL-START -->
+## Verified 1-Line GitHub Actions Pin (`v1.0.0`)
+
+```yaml
+- name: SoftFail Policy Gate
+  if: always()
+  uses: ironpebble-labs/softfail-ci@v1.0.0
+  with:
+    policy: .github/allow-failure-policy.yml
+    job-name: ${{ github.job }}
+```
+- **Expected Output:** Active quarantined flakes post a visible `NEUTRAL` Check-Run (merge unblocked); expired quarantines exit `1` fail-closed.
+- **Pro Outcome Pack ($19 one-time via Polar or Gumroad):** Check-Run neutralizer Action + expiry cron + branch ruleset migration scripts — https://ironpebblelabs.com/p/softfail-ci?src=github_readme
+<!-- AVE-ASTRA2-INSTALL-END -->
