@@ -101,3 +101,14 @@ If you also run Terraform or OpenTofu in CI, see [PlanExclude](https://github.co
 - **Expected Output:** Active quarantined flakes post a visible `NEUTRAL` Check-Run (merge unblocked); expired quarantines exit `1` fail-closed.
 - **Pro Outcome Pack ($19 one-time via Polar or Gumroad):** Check-Run neutralizer Action + expiry cron + branch ruleset migration scripts — https://ironpebblelabs.com/p/softfail-ci?src=github_readme
 <!-- AVE-ASTRA2-INSTALL-END -->
+
+## Live Executable Proof, PyPI CLI & Interactive Sandbox
+
+- **Install CLI from PyPI:** `pip install softfail-ci` ([PyPI Package](https://pypi.org/project/softfail-ci/))
+- **Try in Browser (Zero Signup):** [Live SoftFail CI YAML Linter Sandbox](https://ironpebblelabs.com/examples/softfail-ci?src=github_readme)
+- **Canonical Before/After Workflow & Policy:** See [`.github/allow-failure.yml`](.github/allow-failure.yml) + [`examples/softfail-demo-workflow.yml`](examples/softfail-demo-workflow.yml) (where `required-unit-tests` passes, `demo-flaky-e2e` exits `1`, and `softfail-gate` via `ironpebble-labs/softfail-ci@v1.0.0` posts a visible `NEUTRAL` check-run + PR summary instead of a fake green checkmark).
+- **Inspect Free MIT vs. $19 Pro Kit (Org-Wide Reusable Workflows, Expiry Cron & Branch Ruleset Auditor):** [ironpebblelabs.com/p/softfail-ci](https://ironpebblelabs.com/p/softfail-ci?src=github_readme)
+
+```text
+OK: Zero allow-failure policy issues found.
+```
