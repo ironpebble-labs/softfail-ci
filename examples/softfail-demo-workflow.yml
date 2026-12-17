@@ -1,0 +1,40 @@
+name: SoftFail CI Live Demo (Before vs After Neutral Gate)
+on:
+  push:
+    paths:
+      - ".github/workflows/softfail-demo.yml"
+      - ".github/allow-failure.yml"
+  workflow_dispatch:
+
+permissions:
+  checks: write
+  contents: read
+
+jobs:
+  required-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run SoftFail CLI unit tests
+        run: python3 -m unittest discover -s tests -p "test_*.py" -v
+
+  demo-flaky-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Simulate flaky upstream integration test
+        run: |
+          echo "::warning::Simulating intermittent upstream sandbox timeout (quarantined in .github/allow-failure.yml)"
+          exit 1
+
+  softfail-gate:
+    if: always()
+    needs: [required-unit-tests, demo-flaky-e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Evaluate SoftFail Policy & Publish Neutral Check-Run
+        uses: ironpebble-labs/softfail-ci@v1.0.0
+        with:
+          policy-path: .github/allow-failure.yml
+          needs-json: ${{ toJSON(needs) }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
