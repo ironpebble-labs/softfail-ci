@@ -10,7 +10,7 @@ inputs:
     required: false
     default: "allow-failure.yml"
   needs-json:
-    description: "Serialized GitHub Actions needs context (${{ toJSON(needs) }})"
+    description: "Serialized GitHub Actions needs context JSON string"
     required: true
   github-token:
     description: "GITHUB_TOKEN with checks: write permission"
