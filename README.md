@@ -1,5 +1,7 @@
 # SoftFail CI — GitHub Actions `allow-failure` Policy Layer & YAML Linter
 
+**2-Minute Walkthrough Video (8 Chapters):** [How to Allow Failure in GitHub Actions Without Breaking Branch Protection](https://youtu.be/TR9TdKx6Pt0)
+
 **By IronPebble Labs** · MIT License (Stage-1 Open-Source Utility)
 
 GitHub Actions still lacks native job-level `allow-failure: true` semantics ([actions/runner#2347](https://github.com/actions/runner/issues/2347)). Using `continue-on-error: true` turns failed jobs green and hides regressions, while omitting it blocks PR merges on flaky or experimental matrix jobs.
