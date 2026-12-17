@@ -1,0 +1,7 @@
+# Canonical SoftFail CI demonstration policy (used by .github/workflows/softfail-demo.yml)
+version: 1
+rules:
+  - job: demo-flaky-e2e
+    reason: "Intentional flaky demonstration job showing NEUTRAL quarantine without blocking PR merges"
+    owner: "@ironpebble-labs"
+    expires: "2027-06-30"
