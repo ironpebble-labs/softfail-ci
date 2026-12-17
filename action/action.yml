@@ -1,13 +1,16 @@
-name: "SoftFail CI — Allow-Failure Check-Run Neutralizer"
-description: "Convert designated allow-failure GitHub Actions job failures into neutral check-runs while keeping PR overview green."
+name: "SoftFail CI - Allow-Failure Check-Run Neutralizer"
+description: 'Quarantine flaky GitHub Actions jobs as visible NEUTRAL check-runs with mandatory expiry dates.'
 author: "IronPebble Labs"
+branding:
+  icon: "shield"
+  color: "green"
 inputs:
   policy-file:
     description: "Path to allow-failure.yml policy file"
     required: false
     default: "allow-failure.yml"
   needs-json:
-    description: "Serialized GitHub Actions needs context (${{ toJSON(needs) }})"
+    description: "Serialized GitHub Actions needs context JSON string"
     required: true
   github-token:
     description: "GITHUB_TOKEN with checks: write permission"
@@ -36,4 +39,4 @@ runs:
         SOFTFAIL_NEEDS_JSON: ${{ inputs.needs-json }}
         SOFTFAIL_CHECK_PREFIX: ${{ inputs.check-prefix }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
-      run: node "${{ github.action_path }}/neutralize.mjs"
+      run: node "${{ github.action_path }}/action/neutralize.mjs"
