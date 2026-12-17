@@ -104,6 +104,7 @@ If you also run Terraform or OpenTofu in CI, see [PlanExclude](https://github.co
 
 ## Live Executable Proof, PyPI CLI & Interactive Sandbox
 
+- **Live Verified GitHub Actions Run:** [Run #50170027970](https://github.com/ironpebble-labs/softfail-ci/actions/runs/50170027970) — `required-unit-tests` **Success**, `demo-flaky-e2e` **Failure** (intentional), `softfail-gate` (`ironpebble-labs/softfail-ci@v1.0.0`) **Success**, and published check-run `allow-failure: demo-flaky-e2e` **Neutral** (expires `2027-06-30`).
 - **Install CLI from PyPI:** `pip install softfail-ci` ([PyPI Package](https://pypi.org/project/softfail-ci/))
 - **Try in Browser (Zero Signup):** [Live SoftFail CI YAML Linter Sandbox](https://ironpebblelabs.com/examples/softfail-ci?src=github_readme)
 - **Canonical Before/After Workflow & Policy:** See [`.github/allow-failure.yml`](.github/allow-failure.yml) + [`examples/softfail-demo-workflow.yml`](examples/softfail-demo-workflow.yml) (where `required-unit-tests` passes, `demo-flaky-e2e` exits `1`, and `softfail-gate` via `ironpebble-labs/softfail-ci@v1.0.0` posts a visible `NEUTRAL` check-run + PR summary instead of a fake green checkmark).
