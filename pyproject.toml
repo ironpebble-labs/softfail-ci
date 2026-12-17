@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ironpebble-softfail-ci"
+version = "1.0.0"
+description = "SoftFail CI — GitHub Actions allow-failure policy layer, YAML linter, and neutral check-run generator."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+softfail-ci = "cli_tool:main"
+
+[project.urls]
+Homepage = "https://ironpebblelabs.com/p/softfail-ci"
+Repository = "https://github.com/ironpebble-labs/softfail-ci"

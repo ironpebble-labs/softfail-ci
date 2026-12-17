@@ -1,0 +1,12 @@
+# SoftFail CI — Sample allow-failure policy manifest
+# Track non-blocking jobs explicitly with an owner and expiry date.
+version: 1
+allow_failure:
+  - job: nightly-compat
+    reason: Tracks upstream nightly compiler regressions without blocking PR merge
+    owner: platform-ci
+    expires: 2027-06-30
+  - job: flaky-browser-matrix
+    reason: Quarantined webkit timing flake under investigation
+    owner: qa-infra
+    expires: 2027-03-31

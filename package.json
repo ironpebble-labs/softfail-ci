@@ -1,0 +1,22 @@
+{
+  "name": "@ironpebble-labs/softfail-ci",
+  "version": "1.0.0",
+  "description": "SoftFail CI — GitHub Actions allow-failure policy layer, YAML linter, and neutral check-run post-processor.",
+  "license": "MIT",
+  "type": "module",
+  "main": "action/neutralize.mjs",
+  "keywords": [
+    "github-actions",
+    "allow-failure",
+    "ci-cd",
+    "yaml-linter",
+    "devops",
+    "required-checks",
+    "developer-tools"
+  ],
+  "homepage": "https://ironpebblelabs.com/p/softfail-ci",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ironpebble-labs/softfail-ci.git"
+  }
+}

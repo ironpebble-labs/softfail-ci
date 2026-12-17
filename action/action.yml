@@ -1,0 +1,39 @@
+name: "SoftFail CI — Allow-Failure Check-Run Neutralizer"
+description: "Convert designated allow-failure GitHub Actions job failures into neutral check-runs while keeping PR overview green."
+author: "IronPebble Labs"
+inputs:
+  policy-file:
+    description: "Path to allow-failure.yml policy file"
+    required: false
+    default: "allow-failure.yml"
+  needs-json:
+    description: "Serialized GitHub Actions needs context (${{ toJSON(needs) }})"
+    required: true
+  github-token:
+    description: "GITHUB_TOKEN with checks: write permission"
+    required: true
+  check-prefix:
+    description: "Prefix for neutral check-runs emitted to the PR Checks tab"
+    required: false
+    default: "allow-failure"
+outputs:
+  gate-conclusion:
+    description: "Overall PR gate conclusion (success or failure)"
+    value: ${{ steps.eval.outputs.gate_conclusion }}
+  soft-failures:
+    description: "Comma-separated list of neutralized allow-failure job IDs"
+    value: ${{ steps.eval.outputs.soft_failures }}
+  hard-failures:
+    description: "Comma-separated list of blocking required job IDs that failed"
+    value: ${{ steps.eval.outputs.hard_failures }}
+runs:
+  using: "composite"
+  steps:
+    - id: eval
+      shell: bash
+      env:
+        SOFTFAIL_POLICY_FILE: ${{ inputs.policy-file }}
+        SOFTFAIL_NEEDS_JSON: ${{ inputs.needs-json }}
+        SOFTFAIL_CHECK_PREFIX: ${{ inputs.check-prefix }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: node "${{ github.action_path }}/neutralize.mjs"

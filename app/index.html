@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>SoftFail CI Studio — GitHub Actions allow-failure Policy Linter &amp; Generator | IronPebble Labs</title>
+  <meta name="description" content="Interactive client-side GitHub Actions allow-failure YAML linter, PR check-run simulator, and neutral policy gate generator by IronPebble Labs." />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-light: #f6f8fc;
+      --bg-dark: #0d1117;
+      --surface-light: #ffffff;
+      --surface-dark: #161b22;
+      --surface-alt-light: #eef2f8;
+      --surface-alt-dark: #1f2630;
+      --border-light: #d0d7de;
+      --border-dark: #30363d;
+      --fg-light: #1f2328;
+      --fg-dark: #e6edf3;
+      --muted-light: #57606a;
+      --muted-dark: #8b949e;
+      --accent-light: #0969da;
+      --accent-dark: #58a6ff;
+      --ok-light: #1a7f37;
+      --ok-dark: #3fb950;
+      --warn-light: #9a6700;
+      --warn-dark: #d29922;
+      --err-light: #cf222e;
+      --err-dark: #f85149;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --border: var(--border-light);
+      --fg: var(--fg-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --ok: var(--ok-light);
+      --warn: var(--warn-light);
+      --err: var(--err-light);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --border: var(--border-dark);
+        --fg: var(--fg-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --ok: var(--ok-dark);
+        --warn: var(--warn-dark);
+        --err: var(--err-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --fg: light-dark(var(--fg-light), var(--fg-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --err: light-dark(var(--err-light), var(--err-dark));
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { accent-color: var(--accent); }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.55;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link:focus {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 999;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    :where(a, button, input, select, textarea):focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .brand { font-weight: 800; font-size: 1rem; letter-spacing: -0.01em; }
+    .brand a { color: var(--fg); text-decoration: none; }
+    nav ul { display: flex; list-style: none; gap: 16px; margin: 0; padding: 0; }
+    nav a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+    nav a:hover { text-decoration: underline; }
+
+    h1 { font-size: clamp(1.6rem, 2.8vw, 2.25rem); line-height: 1.2; margin: 0 0 10px; }
+    .lead { color: var(--muted); max-width: 74ch; margin: 0 0 22px; }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .panel h2 { font-size: 1.05rem; margin: 0 0 10px; }
+    .panel h3 { font-size: 0.95rem; margin: 14px 0 8px; }
+
+    .preset-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    button {
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-block-size: 36px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    label.field-label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+    .hint { color: var(--muted); font-size: 0.82rem; margin: 0 0 8px; }
+
+    textarea {
+      width: 100%;
+      min-height: 290px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      resize: vertical;
+    }
+
+    .job-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: var(--bg);
+    }
+    .job-id { font-family: ui-monospace, monospace; font-weight: 700; font-size: 0.9rem; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: ui-monospace, monospace;
+      border: 1px solid currentColor;
+    }
+    .pill-ok { color: var(--ok); }
+    .pill-warn { color: var(--warn); }
+    .pill-err { color: var(--err); }
+
+    .sim-banner {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .sim-banner.pass { border-color: var(--ok); }
+    .sim-banner.fail { border-color: var(--err); }
+
+    .tablist {
+      display: flex;
+      overflow-x: auto;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .tablist [role="tab"] {
+      flex: none;
+      position: relative;
+      border: none;
+      border-radius: 6px 6px 0 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+    }
+    .tablist [role="tab"][aria-selected="true"] {
+      color: var(--accent);
+    }
+    .tablist [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent);
+    }
+
+    .tabpanel-inner { padding-top: 4px; }
+    pre.code-out {
+      margin: 0;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .finding {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      background: var(--bg);
+      font-size: 0.88rem;
+    }
+    .finding strong { font-family: ui-monospace, monospace; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .status-msg { font-size: 0.84rem; color: var(--ok); min-height: 1.2em; margin: 6px 0 0; }
+
+    footer {
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <a href="#studio-main" class="skip-link visually-hidden">Skip to SoftFail CI Studio</a>
+  <div class="wrap">
+    <header>
+      <div class="brand"><a href="https://ironpebblelabs.com/">IronPebble Labs</a> · SoftFail CI Studio</div>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="https://ironpebblelabs.com/p/softfail-ci">Pro Bundle ($19)</a></li>
+          <li><a href="https://ironpebblelabs.com/claim">Claim Download</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="studio-main">
+      <h1 id="page-title" tabindex="-1">GitHub Actions <code>allow-failure</code> Policy Studio</h1>
+      <p class="lead">
+        Paste any GitHub Actions workflow YAML below to lint silent <code>continue-on-error</code> pitfalls,
+        toggle per-job <code>allow-failure</code> rules, preview neutral PR check-runs, and export ready-to-commit config—100% locally in your browser.
+      </p>
+
+      <div class="studio-grid">
+        <section class="panel" aria-labelledby="input-heading">
+          <h2 id="input-heading">1. Workflow YAML Input</h2>
+          <div class="preset-bar" role="group" aria-label="Load sample workflow">
+            <button type="button" id="preset-monorepo">Monorepo Matrix</button>
+            <button type="button" id="preset-broken">Broken allow-failure</button>
+            <button type="button" id="preset-clean">Clean Policy Gate</button>
+          </div>
+          <label class="field-label" for="wf-input">GitHub Actions Workflow YAML</label>
+          <p class="hint" id="wf-hint">Processed strictly in-browser; nothing is uploaded.</p>
+          <textarea id="wf-input" aria-describedby="wf-hint" spellcheck="false"></textarea>
+        </section>
+
+        <section class="panel" aria-labelledby="jobs-heading">
+          <h2 id="jobs-heading">2. Job Policy &amp; PR Check Simulator</h2>
+          <p class="hint">Toggle which jobs are non-blocking (<code>allow-failure</code>) and simulate failures to preview PR merge status.</p>
+          <div id="sim-banner" class="sim-banner pass" aria-live="polite"></div>
+          <div id="job-list"></div>
+        </section>
+      </div>
+
+      <section class="panel" style="margin-top: 18px;" aria-labelledby="output-heading">
+        <h2 id="output-heading">3. Lint Report &amp; Generated Policy Artifacts</h2>
+        <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Generated artifacts">
+          <button type="button" role="tab" id="tab-lint" aria-selected="true" focusgroupstart>Lint Findings</button>
+          <button type="button" role="tab" id="tab-policy" aria-selected="false">allow-failure.yml</button>
+          <button type="button" role="tab" id="tab-gate" aria-selected="false">softfail-gate Job</button>
+          <button type="button" role="tab" id="tab-summary" aria-selected="false">PR Summary Markdown</button>
+        </div>
+
+        <div id="panel-lint" role="tabpanel" aria-labelledby="tab-lint">
+          <div class="tabpanel-inner" id="lint-output"></div>
+        </div>
+        <div id="panel-policy" role="tabpanel" aria-labelledby="tab-policy" hidden="until-found">
+          <div class="tabpanel-inner">
+            <div class="toolbar">
+              <button type="button" class="primary" data-copy="policy-out">Copy allow-failure.yml</button>
+              <button type="button" data-download="policy-out" data-filename="allow-failure.yml">Download allow-failure.yml</button>
+            </div>
+            <pre class="code-out" id="policy-out"></pre>
+          </div>
+        </div>
+        <div id="panel-gate" role="tabpanel" aria-labelledby="tab-gate" hidden="until-found">
+          <div class="tabpanel-inner">
+            <div class="toolbar">
+              <button type="button" class="primary" data-copy="gate-out">Copy Gate YAML</button>
+              <button type="button" data-download="gate-out" data-filename="softfail-gate-snippet.yml">Download Snippet</button>
+            </div>
+            <pre class="code-out" id="gate-out"></pre>
+          </div>
+        </div>
+        <div id="panel-summary" role="tabpanel" aria-labelledby="tab-summary" hidden="until-found">
+          <div class="tabpanel-inner">
+            <div class="toolbar">
+              <button type="button" class="primary" data-copy="summary-out">Copy Summary Markdown</button>
+            </div>
+            <pre class="code-out" id="summary-out"></pre>
+          </div>
+        </div>
+        <p id="live-status" class="status-msg" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <footer>
+      <span>SoftFail CI · Open-Source Stage-1 Utility (MIT License) by IronPebble Labs</span>
+      <span>Need SARIF ruleset auditing &amp; expiry workflows? <a href="https://ironpebblelabs.com/p/softfail-ci">Get Pro Bundle ($19)</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const PRESETS = {
+      monorepo: `name: Monorepo CI
+on: [pull_request]
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pytest
+  lint-typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - run: ruff check .
+  nightly-compat:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        distro: [ubuntu-22.04, ubuntu-24.04, fedora-41]
+    steps:
+      - run: ./scripts/test-distro.sh
+  flaky-webkit-e2e:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - run: npx playwright test --project=webkit`,
+      broken: `name: Legacy CI
+on: [pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: npm test
+  experimental-rust:
+    runs-on: ubuntu-latest
+    allow-failure: true
+    strategy:
+      matrix:
+        toolchain: [nightly, beta]
+    steps:
+      - run: cargo test`,
+      clean: `name: Clean SoftFail CI
+on: [pull_request]
+permissions:
+  contents: read
+  checks: write
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pytest
+  nightly-compat:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [nightly-linux, nightly-macos]
+    steps:
+      - run: ./run-compat.sh`
+    };
+
+    const state = {
+      allowMap: new Set(["nightly-compat", "experimental-rust"]),
+      simFail: new Set(["nightly-compat", "experimental-rust"]),
+      expires: "2027-06-30"
+    };
+
+    function parseWorkflow(text) {
+      const jobs = {};
+      let permissionsChecks = null;
+      let inJobs = false, inPerm = false, currentJob = null, jobIndent = -1;
+      let inSteps = false, stepsIndent = -1, inStrategy = false, stratIndent = -1;
+
+      const lines = text.split(/\r?\n/);
+      lines.forEach((raw, idx) => {
+        const cleaned = raw.replace(/\s+#.*$/, "").replace(/\s+$/, "");
+        if (!cleaned.trim() || cleaned.trim().startsWith("#")) return;
+        const indent = cleaned.length - cleaned.trimStart().length;
+        const s = cleaned.trim();
+
+        if (indent === 0) {
+          inJobs = s === "jobs:";
+          inPerm = s.startsWith("permissions:");
+          currentJob = null; inSteps = false; inStrategy = false;
+          return;
+        }
+        if (inPerm) {
+          if (s.startsWith("checks:")) permissionsChecks = s.split(":")[1].trim();
+          return;
+        }
+        if (!inJobs) return;
+
+        if (!currentJob || indent <= jobIndent) {
+          if (indent > 0 && s.endsWith(":") && !s.startsWith("-")) {
+            const key = s.slice(0, -1).trim();
+            jobIndent = indent;
+            currentJob = { id: key, line: idx + 1, continueOnError: null, allowFailureRaw: null, hasMatrix: false, failFast: null };
+            jobs[key] = currentJob;
+            inSteps = false; inStrategy = false;
+            return;
+          }
+        }
+        if (!currentJob) return;
+        if (inSteps && indent <= stepsIndent) inSteps = false;
+        if (inStrategy && indent <= stratIndent) inStrategy = false;
+        if (inSteps) return;
+        if (inStrategy) {
+          if (s.startsWith("matrix:")) currentJob.hasMatrix = true;
+          if (s.startsWith("fail-fast:")) currentJob.failFast = s.split(":")[1].trim().toLowerCase();
+          return;
+        }
+        if (s.startsWith("steps:")) { inSteps = true; stepsIndent = indent; }
+        else if (s.startsWith("strategy:")) { inStrategy = true; stratIndent = indent; }
+        else if (s.startsWith("continue-on-error:")) currentJob.continueOnError = s.split(":")[1].trim();
+        else if (s.startsWith("allow-failure:") || s.startsWith("allow_failure:")) currentJob.allowFailureRaw = s.split(":")[1].trim();
+        else if (s.startsWith("checks:") && s.split(":")[1].trim() === "write") permissionsChecks = "write";
+      });
+      return { jobs, permissionsChecks };
+    }
+
+    function lintParsed(parsed) {
+      const findings = [];
+      const jobList = Object.values(parsed.jobs);
+      for (const j of jobList) {
+        const inPolicy = state.allowMap.has(j.id);
+        if (j.allowFailureRaw !== null) {
+          findings.push({
+            code: "AF001", sev: "ERROR", line: j.line, job: j.id,
+            msg: `Unsupported native 'allow-failure: ${j.allowFailureRaw}' in workflow YAML (rejected by GitHub Actions schema).`,
+            fix: "Remove inline key and declare this job in allow-failure.yml + softfail-gate."
+          });
+        }
+        if (j.continueOnError && j.continueOnError.toLowerCase() === "true" && !inPolicy) {
+          findings.push({
+            code: "AF002", sev: "WARNING", line: j.line, job: j.id,
+            msg: `Job '${j.id}' uses untracked 'continue-on-error: true', silently turning failures green.`,
+            fix: `Toggle '${j.id}' into allow-failure.yml so failures emit a visible neutral Check Run.`
+          });
+        }
+        if (j.hasMatrix && inPolicy && j.failFast !== "false") {
+          findings.push({
+            code: "AF005", sev: "WARNING", line: j.line, job: j.id,
+            msg: `Allow-failure matrix job '${j.id}' lacks 'strategy.fail-fast: false'.`,
+            fix: "Add 'fail-fast: false' under strategy so one failing matrix cell does not cancel siblings."
+          });
+        }
+      }
+      if (state.allowMap.size > 0 && parsed.permissionsChecks !== "write") {
+        findings.push({
+          code: "AF006", sev: "INFO", line: 1, job: "*",
+          msg: "Workflow does not declare 'permissions: checks: write'.",
+          fix: "Include 'checks: write' on the softfail-gate job so GitHub allows neutral Check Runs."
+        });
+      }
+      return findings;
+    }
+
+    function buildPolicyYaml(jobIds) {
+      const allowed = jobIds.filter((id) => state.allowMap.has(id));
+      const lines = [
+        "# SoftFail CI — allow-failure.yml",
+        "version: 1",
+        "allow_failure:"
+      ];
+      if (allowed.length === 0) {
+        lines.push("  [] # Toggle at least one job to allow-failure above");
+      } else {
+        for (const id of allowed) {
+          lines.push(`  - job: ${id}`);
+          lines.push("    reason: Non-blocking check surfaced as neutral Check Run");
+          lines.push("    owner: ci-maintainers");
+          lines.push(`    expires: ${state.expires}`);
+        }
+      }
+      return lines.join("\n") + "\n";
+    }
+
+    function buildGateYaml(jobIds) {
+      const needs = jobIds.length ? jobIds.join(", ") : "build, test";
+      return [
+        "# Append this job inside your workflow's `jobs:` block",
+        "# Then set ONLY 'SoftFail CI Gate' as the required status check in branch protection / rulesets.",
+        "  softfail-gate:",
+        "    name: SoftFail CI Gate",
+        `    needs: [${needs}]`,
+        "    if: always()",
+        "    runs-on: ubuntu-latest",
+        "    permissions:",
+        "      contents: read",
+        "      checks: write",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "      - name: Evaluate allow-failure policy",
+        "        uses: ./action",
+        "        with:",
+        "          policy-file: allow-failure.yml",
+        "          needs-json: ${{ toJSON(needs) }}",
+        "          github-token: ${{ secrets.GITHUB_TOKEN }}"
+      ].join("\n") + "\n";
+    }
+
+    function render() {
+      const parsed = parseWorkflow(document.getElementById("wf-input").value);
+      const jobIds = Object.keys(parsed.jobs);
+
+      // Compute PR simulation
+      const hardFails = [];
+      const softFails = [];
+      const rows = jobIds.map((id) => {
+        const isAllow = state.allowMap.has(id);
+        const failed = state.simFail.has(id);
+        const raw = failed ? "failure" : "success";
+        let conclusion = "success";
+        if (failed && isAllow) { conclusion = "neutral"; softFails.push(id); }
+        else if (failed) { conclusion = "failure"; hardFails.push(id); }
+        return { id, isAllow, failed, raw, conclusion };
+      });
+
+      const gatePass = hardFails.length === 0;
+      const banner = document.getElementById("sim-banner");
+      banner.className = "sim-banner " + (gatePass ? "pass" : "fail");
+      banner.replaceChildren();
+      const left = document.createElement("div");
+      const titleEl = document.createElement("strong");
+      titleEl.textContent = gatePass ? "PR Overview: GREEN (Merge Unblocked)" : "PR Overview: RED (Merge Blocked)";
+      const subEl = document.createElement("div");
+      subEl.className = "hint";
+      subEl.style.margin = "2px 0 0";
+      subEl.textContent = `Hard failures: ${hardFails.length} · Neutralized allow-failures: ${softFails.length}`;
+      left.append(titleEl, subEl);
+      const badge = document.createElement("span");
+      badge.className = "pill " + (gatePass ? "pill-ok" : "pill-err");
+      badge.textContent = gatePass ? "GATE: SUCCESS" : "GATE: FAILURE";
+      banner.append(left, badge);
+
+      const listEl = document.getElementById("job-list");
+      listEl.replaceChildren();
+      if (rows.length === 0) {
+        const p = document.createElement("p");
+        p.className = "hint";
+        p.textContent = "No jobs detected yet. Paste a workflow with a top-level `jobs:` block.";
+        listEl.append(p);
+      } else {
+        for (const r of rows) {
+          const row = document.createElement("div");
+          row.className = "job-row";
+
+          const nameWrap = document.createElement("div");
+          const idSpan = document.createElement("div");
+          idSpan.className = "job-id";
+          idSpan.textContent = r.id;
+          const concl = document.createElement("span");
+          concl.className = "pill " + (r.conclusion === "success" ? "pill-ok" : r.conclusion === "neutral" ? "pill-warn" : "pill-err");
+          concl.textContent = `check: ${r.conclusion}`;
+          nameWrap.append(idSpan, concl);
+
+          const policyBtn = document.createElement("button");
+          policyBtn.type = "button";
+          policyBtn.setAttribute("aria-pressed", String(r.isAllow));
+          policyBtn.textContent = r.isAllow ? "allow-failure" : "required";
+          policyBtn.addEventListener("click", () => {
+            if (state.allowMap.has(r.id)) state.allowMap.delete(r.id);
+            else state.allowMap.add(r.id);
+            render();
+          });
+
+          const simBtn = document.createElement("button");
+          simBtn.type = "button";
+          simBtn.setAttribute("aria-pressed", String(r.failed));
+          simBtn.textContent = r.failed ? "Sim: FAIL" : "Sim: PASS";
+          simBtn.addEventListener("click", () => {
+            if (state.simFail.has(r.id)) state.simFail.delete(r.id);
+            else state.simFail.add(r.id);
+            render();
+          });
+
+          row.append(nameWrap, policyBtn, simBtn);
+          listEl.append(row);
+        }
+      }
+
+      // Lint output
+      const findings = lintParsed(parsed);
+      const lintOut = document.getElementById("lint-output");
+      lintOut.replaceChildren();
+      if (findings.length === 0) {
+        const ok = document.createElement("div");
+        ok.className = "finding";
+        ok.textContent = "Zero lint issues detected. Workflow is ready for SoftFail CI Gate.";
+        lintOut.append(ok);
+      } else {
+        for (const f of findings) {
+          const div = document.createElement("div");
+          div.className = "finding";
+          const strong = document.createElement("strong");
+          strong.textContent = `[${f.sev}] ${f.code} (line ${f.line}, job: ${f.job}) `;
+          const msg = document.createElement("span");
+          msg.textContent = f.msg;
+          const fix = document.createElement("div");
+          fix.className = "hint";
+          fix.style.marginTop = "4px";
+          fix.textContent = "Fix: " + f.fix;
+          div.append(strong, msg, fix);
+          lintOut.append(div);
+        }
+      }
+
+      document.getElementById("policy-out").textContent = buildPolicyYaml(jobIds);
+      document.getElementById("gate-out").textContent = buildGateYaml(jobIds);
+
+      const summaryLines = [
+        "## SoftFail CI Policy Gate",
+        "",
+        `- **PR Gate Conclusion:** \`${gatePass ? "SUCCESS" : "FAILURE"}\``,
+        `- **Hard Failures:** ${hardFails.length}`,
+        `- **Neutralized Allow-Failures:** ${softFails.length}`,
+        "",
+        "| Job | Raw Result | Policy | Check Conclusion |",
+        "| --- | --- | --- | --- |",
+        ...rows.map((r) => `| \`${r.id}\` | \`${r.raw}\` | ${r.isAllow ? "allow-failure" : "required"} | \`${r.conclusion}\` |`)
+      ];
+      document.getElementById("summary-out").textContent = summaryLines.join("\n") + "\n";
+    }
+
+    // Accessible Tabs (selection follows focus + Arrow/Home/End + beforematch)
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+    function selectTab(targetTab) {
+      tabs.forEach((tab, i) => {
+        const active = tab === targetTab;
+        tab.setAttribute("aria-selected", String(active));
+        tab.toggleAttribute("focusgroupstart", active);
+        tab.tabIndex = active ? 0 : -1;
+        if (active) {
+          panels[i].removeAttribute("hidden");
+        } else {
+          panels[i].setAttribute("hidden", "until-found");
+        }
+      });
+    }
+
+    tabs.forEach((tab, i) => {
+      tab.tabIndex = i === 0 ? 0 : -1;
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("keydown", (e) => {
+        let next = null;
+        if (e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
+        else if (e.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
+        else if (e.key === "Home") next = tabs[0];
+        else if (e.key === "End") next = tabs[tabs.length - 1];
+        if (next) {
+          e.preventDefault();
+          next.focus();
+          selectTab(next);
+        }
+      });
+    });
+
+    panels.forEach((panel, i) => {
+      panel.addEventListener("beforematch", () => selectTab(tabs[i]));
+    });
+
+    // Presets & Copy / Download
+    const wfInput = document.getElementById("wf-input");
+    wfInput.value = PRESETS.monorepo;
+    wfInput.addEventListener("input", render);
+
+    document.getElementById("preset-monorepo").addEventListener("click", () => {
+      wfInput.value = PRESETS.monorepo;
+      state.allowMap = new Set(["nightly-compat"]);
+      state.simFail = new Set(["nightly-compat"]);
+      render();
+    });
+    document.getElementById("preset-broken").addEventListener("click", () => {
+      wfInput.value = PRESETS.broken;
+      state.allowMap = new Set(["experimental-rust"]);
+      state.simFail = new Set(["experimental-rust"]);
+      render();
+    });
+    document.getElementById("preset-clean").addEventListener("click", () => {
+      wfInput.value = PRESETS.clean;
+      state.allowMap = new Set(["nightly-compat"]);
+      state.simFail = new Set(["nightly-compat"]);
+      render();
+    });
+
+    const liveStatus = document.getElementById("live-status");
+    document.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = document.getElementById(btn.dataset.copy).textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          liveStatus.textContent = "Copied to clipboard.";
+        } catch {
+          liveStatus.textContent = "Copy blocked by browser — select and copy from the code box.";
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-download]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const text = document.getElementById(btn.dataset.download).textContent;
+        const blob = new Blob([text], { type: "text/yaml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = btn.dataset.filename;
+        a.click();
+        URL.revokeObjectURL(url);
+        liveStatus.textContent = `Downloaded ${btn.dataset.filename}.`;
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

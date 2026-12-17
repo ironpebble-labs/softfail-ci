@@ -1,0 +1,45 @@
+name: CI with SoftFail Allow-Failure Policy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Unit Tests (Required)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Running required unit tests"
+
+  nightly-compat:
+    name: Nightly Compiler Compat (Allow-Failure)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [nightly-linux, nightly-macos]
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Running non-blocking nightly check for ${{ matrix.target }}"
+
+  softfail-gate:
+    name: SoftFail CI Gate
+    needs: [unit-tests, nightly-compat]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Evaluate allow-failure policy & emit neutral check-runs
+        uses: ./action
+        with:
+          policy-file: allow-failure.yml
+          needs-json: ${{ toJSON(needs) }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
